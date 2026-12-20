@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0c1118"><title>LUNA · AI Studio</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><div class="brand-mark"><span></span><span></span><span></span><span></span></div><div><strong>LUNA</strong><small>PERSONAL AI STUDIO</small></div></div>
+    <button class="new-chat" id="newChat"><span>＋</span> Cuộc trò chuyện mới <kbd>Ctrl K</kbd></button>
+    <div class="side-label">WORKSPACE</div>
+    <button class="side-link active" data-scroll="conversation"><span class="side-icon">◈</span> Trợ lý AI <span class="online-dot"></span></button>
+    <button class="side-link" data-open="knowledge"><span class="side-icon">▤</span> Thư viện tri thức <span class="side-count" id="docCount">0</span></button>
+    <button class="side-link" data-open="projects"><span class="side-icon">⌑</span> Kế hoạch của tôi</button>
+    <div class="side-label side-label-split">LỊCH SỬ GẦN ĐÂY <button id="clearHistory" title="Xóa lịch sử">···</button></div>
+    <div class="history-list" id="historyList"><div class="empty-history">Bắt đầu một cuộc trò chuyện mới.</div></div>
+    <div class="sidebar-bottom"><div class="profile"><div class="avatar">L</div><div><b>Không gian cá nhân</b><small>Dữ liệu lưu trên thiết bị</small></div><span class="profile-more">···</span></div><div class="local-note"><span class="pulse"></span> Bộ máy cục bộ · API theo yêu cầu</div></div>
+  </aside>
+  <main class="main-area">
+    <header class="topbar"><div class="mobile-brand"><button id="menuToggle" class="icon-btn" aria-label="Mở menu">☰</button><div class="brand-mark mini"><span></span><span></span><span></span><span></span></div><b>LUNA</b></div><div class="breadcrumbs"><span>Workspace</span><i>/</i><b>AI Studio</b></div><div class="top-actions"><div class="model-pill"><span class="pulse"></span><span id="modeLabel">LOCAL INTELLIGENCE</span><span id="localModelStatus" class="model-connection" title="Model chạy cục bộ trên máy bạn">MODEL NGOẠI TUYẾN</span><span class="pill-chevron">⌄</span></div><button class="icon-btn" id="infoBtn" title="Giới thiệu">ⓘ</button></div></header>
+    <section class="content" id="conversation">
+      <div class="welcome" id="welcome">
+        <div class="eyebrow"><span class="spark">✳</span> LUNA PERSONAL INTELLIGENCE</div>
+        <h1>Chào bạn. Mình có thể<br><span>giúp gì hôm nay?</span></h1>
+        <p class="welcome-copy">Tìm trong tài liệu, tóm tắt và lập kế hoạch; có thể bật Qwen3 qua Ollama cục bộ. Wikipedia và thời tiết được tra trực tuyến khi bạn yêu cầu.</p>
+        <div class="capability-grid">
+          <button class="cap-card" data-prompt="Hãy giúp tôi nghiên cứu chủ đề: "><span class="cap-icon research">⌕</span><span class="cap-text"><b>Nghiên cứu</b><small>Tìm ý liên quan trong tài liệu của bạn</small></span><span class="cap-arrow">↗</span></button>
+          <button class="cap-card" data-prompt="Hãy chia mục tiêu này thành kế hoạch: "><span class="cap-icon plan">⌘</span><span class="cap-text"><b>Lập kế hoạch</b><small>Biến mục tiêu thành việc cụ thể</small></span><span class="cap-arrow">↗</span></button>
+          <button class="cap-card" data-prompt="Tóm tắt nội dung tài liệu của tôi"><span class="cap-icon summarize">≋</span><span class="cap-text"><b>Tóm tắt</b><small>Rút ra ý chính, giữ lại ngữ cảnh</small></span><span class="cap-arrow">↗</span></button>
+          <button class="cap-card" data-prompt="Giúp tôi viết một bản nháp về: "><span class="cap-icon write">✎</span><span class="cap-text"><b>Soạn thảo</b><small>Phác thảo email, bài viết, nội dung</small></span><span class="cap-arrow">↗</span></button>
+          <button class="cap-card" data-prompt="Tìm trên web về: " data-mode="web"><span class="cap-icon online">◎</span><span class="cap-text"><b>Tra cứu trực tuyến</b><small>Tìm bài Wikipedia và xem nguồn gốc</small></span><span class="cap-arrow">↗</span></button>
+        </div>
+        <div class="welcome-foot"><span class="mini-check">✓</span> Web/Thời tiết gửi từ khóa hoặc địa điểm tới nguồn tra cứu <span class="foot-divider">·</span> Không cần API key</div>
+      </div>
+      <div class="chat-stage hidden" id="chatStage"><div class="messages" id="messages"></div></div>
+      <div class="composer-wrap" id="composerWrap">
+        <div class="composer-shell"><textarea id="prompt" rows="1" placeholder="Hỏi về tài liệu, kế hoạch hoặc tra cứu…" aria-label="Nội dung câu hỏi"></textarea><div class="composer-tools"><div class="composer-left"><button class="tool-btn" id="attachBtn" title="Thêm tài liệu">＋ <span>Thêm tài liệu</span></button><input type="file" id="filePicker" accept=".txt,.md,.csv,.json,text/plain" multiple hidden><span class="composer-divider"></span><button class="mode-select" id="modeSelect"><span class="mode-glyph">✳</span><span id="modeSelectText">Tự động</span><span class="pill-chevron">⌄</span></button></div><div class="composer-right"><span class="shortcut-hint">↵ gửi · ⇧↵ xuống dòng</span><button class="send-btn" id="sendBtn" aria-label="Gửi câu hỏi">↑</button></div></div></div>
+        <div class="composer-caption"><span id="attachedHint">Web/Thời tiết chỉ gửi truy vấn cần thiết; tệp trong thư viện không tải lên.</span><span>Được thiết kế cho bạn <span class="tiny-spark">✦</span></span></div>
+      </div>
+    </section>
+    <footer class="statusbar"><span><i class="status-green"></i> HỆ THỐNG SẴN SÀNG</span><span><span id="statusDocs">0 tài liệu</span><i class="status-sep"></i> Tài liệu cục bộ · Web theo yêu cầu</span><span class="status-links"><a class="privacy-link" href="privacy.html">Quyền riêng tư</a><a class="privacy-link" href="feedback.html">Gửi phản hồi</a><small>LUNA Alpha 0.3.0</small></span></footer>
+  </main>
+</div>
+<div class="overlay hidden" id="overlay"></div>
+<aside class="drawer hidden" id="knowledgeDrawer" aria-label="Thư viện tri thức">
+  <div class="drawer-head"><div><span class="drawer-kicker">BỘ NHỚ CỦA BẠN</span><h2>Thư viện tri thức</h2></div><button class="icon-btn close-drawer" aria-label="Đóng">×</button></div>
+  <p class="drawer-copy">Thêm tài liệu để LUNA tìm kiếm và trích dẫn khi trả lời. Tệp được lưu trong trình duyệt trên thiết bị này.</p>
+  <label class="dropzone" id="dropzone"><input type="file" id="drawerPicker" accept=".txt,.md,.csv,.json,text/plain" multiple hidden><span class="drop-icon">↥</span><b>Kéo tệp vào đây</b><small>hoặc <u>chọn tệp từ máy</u> · TXT, MD, CSV, JSON</small></label>
+  <div class="drawer-list-head"><b>TÀI LIỆU ĐÃ THÊM</b><span id="drawerDocCount">0 tệp</span></div><div class="document-list" id="documentList"></div>
+  <div class="privacy-card"><span>◈</span><div><b>Dữ liệu trên thiết bị</b><p>Tài liệu, lịch sử và kế hoạch lưu trong trình duyệt, không gửi tới máy chủ LUNA. Nếu bật Ollama, câu hỏi, tối đa bốn lượt trước và đoạn tài liệu liên quan đi tới model trên máy này. Truy vấn Web/thời tiết gửi tới nhà cung cấp tương ứng. Người dùng chung hồ sơ trình duyệt có thể xem dữ liệu.</p></div></div><button class="clear-local-data" id="clearLocalData">Xóa toàn bộ dữ liệu trên thiết bị</button>
+</aside>
+<div class="modal-backdrop hidden" id="modalBackdrop"><section class="modal" id="modal"><button class="icon-btn modal-close" id="modalClose">×</button><div class="modal-symbol">✳</div><div id="modalBody"></div></section></div>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+<script src="reasoning.js"></script><script src="local-model.js"></script>
+</body></html>
+
+
+
+
+
+
